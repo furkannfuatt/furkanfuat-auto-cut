@@ -1,0 +1,16 @@
+{
+  "name": "furkan-fuat-auto-cut",
+  "version": "1.0.0",
+  "description": "Adobe Premiere Pro CEP eklentisi — ffmpeg ile sessiz bolge tespiti + ripple delete (otomatik backup'li).",
+  "bundleId": "com.furkanfuat.autocut",
+  "main": "panel/index.js",
+  "scripts": {
+    "deploy": "powershell -ExecutionPolicy Bypass -File ./deploy.ps1",
+    "install-extension": "powershell -ExecutionPolicy Bypass -File ./install.ps1"
+  },
+  "author": "Furkan Fuat",
+  "license": "MIT",
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  }
+}

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: file:;" />
+  <title>Furkan Fuat Auto Cut</title>
+  <style>
+    :root {
+      --accent:      #ffd500;
+      --accent-2:    #ffae00;
+      --bg:          #0a0908;
+      --card:        #1a1917;
+      --card-hover:  #232220;
+      --text:        #f3f1ea;
+      --text-dim:    #9a978e;
+      --border:      #2c2a27;
+      --border-lit:  #3a3833;
+      --error:       #ff5b5b;
+      --success:     #5bd97a;
+      --warning:     #ffb84d;
+      --glow:        rgba(255,213,0,.30);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      gap: 10px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ust kisimda yumusak isima */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -120px; left: 50%;
+      width: 160%; height: 240px;
+      transform: translateX(-50%);
+      background: radial-gradient(ellipse at center, rgba(255,213,0,.07), transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body > * { position: relative; z-index: 1; }
+
+    /* ── Baslik ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px 10px;
+      position: relative;
+    }
+    .header::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), var(--accent), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 4.5s linear infinite;
+    }
+    .header .title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+    .header .title .logo { display: inline-block; animation: floaty 3.5s ease-in-out infinite; }
+    .header .title b {
+      color: var(--accent);
+      text-shadow: 0 0 14px rgba(255,213,0,.45);
+    }
+    .header .ver {
+      margin-left: auto;
+      color: var(--bg);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      letter-spacing: .4px;
+    }
+
+    /* ── Kart ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      animation: fadeUp .4s ease both;
+      transition: border-color .15s, box-shadow .15s, transform .15s;
+    }
+    .card:hover {
+      border-color: var(--border-lit);
+      box-shadow: 0 4px 16px rgba(0,0,0,.35);
+    }
+    .card-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .card-label .name  { color: var(--text-dim); font-size: 11px; }
+    .card-label .value {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 10px rgba(255,213,0,.25);
+      transition: transform .1s;
+    }
+
+    /* ── Slider ── */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 4px;
+      background: var(--border);
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      cursor: pointer;
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 0 var(--glow);
+      transition: transform .12s, box-shadow .12s;
+    }
+    input[type=range]:hover::-webkit-slider-thumb {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 5px rgba(255,213,0,.12);
+    }
+    input[type=range]:active::-webkit-slider-thumb {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 8px rgba(255,213,0,.18);
+    }
+    .slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-dim);
+      font-size: 9px;
+      margin-top: 3px;
+    }
+
+    /* ── Toggle ── */
+    .scope-toggle { display: flex; gap: 8px; animation: fadeUp .4s ease both; animation-delay: .18s; }
+    .scope-btn {
+      flex: 1;
+      background: var(--card);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      transition: all .15s;
+    }
+    .scope-btn:hover { background: var(--card-hover); color: var(--text); }
+    .scope-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--bg);
+      border-color: var(--accent);
+      box-shadow: 0 2px 12px rgba(255,213,0,.22);
+    }
+
+    /* ── Birincil butonlar ── */
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(255,213,0,.22);
+      transition: transform .12s, box-shadow .12s, filter .12s, opacity .12s;
+    }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 7px 22px rgba(255,213,0,.34);
+    }
+    .btn-primary:active:not(:disabled) { transform: translateY(0) scale(.985); box-shadow: 0 3px 10px rgba(255,213,0,.25); }
+    .btn-primary:disabled { opacity: .4; cursor: not-allowed; box-shadow: none; }
+
+    #btn-analyze { animation: fadeUp .4s ease both; animation-delay: .24s; }
+
+    /* ── Spinner ── */
+    .spinner {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(10,9,8,.35);
+      border-top-color: var(--bg);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes shimmer { to { background-position: 200% 0; } }
+    @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+    @keyframes rowIn { from { opacity: 0; transform: translateX(-7px); } to { opacity: 1; transform: none; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+
+    /* ── Liste ── */
+    .list-section { flex: 1; display: flex; flex-direction: column; min-height: 120px; }
+    .list-header {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .list-header .count { font-weight: 700; font-size: 11px; }
+    .list-header .count b { color: var(--accent); }
+    .list-actions { display: flex; gap: 6px; }
+    .list-actions button {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 10px;
+      cursor: pointer;
+      transition: color .12s, border-color .12s, background .12s;
+    }
+    .list-actions button:hover { color: var(--accent); border-color: var(--accent); background: rgba(255,213,0,.06); }
+
+    .region-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 2px;
+    }
+    .list-empty {
+      color: var(--text-dim);
+      text-align: center;
+      padding: 24px 8px;
+      font-size: 11px;
+      animation: popIn .4s ease both;
+    }
+
+    .region-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      cursor: pointer;
+      animation: rowIn .25s ease both;
+      transition: background .12s, border-color .12s, transform .12s;
+    }
+    .region-row:hover { background: rgba(255,213,0,.10); transform: translateX(2px); }
+    .region-row.selected { border-color: rgba(255,213,0,.5); }
+    .region-check { accent-color: var(--accent); width: 14px; height: 14px; cursor: pointer; }
+    .region-time { font-variant-numeric: tabular-nums; font-size: 11px; }
+    .region-duration { color: var(--text-dim); font-size: 10px; margin-left: auto; }
+    .region-preview-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      border-radius: 4px;
+      width: 22px; height: 22px;
+      cursor: pointer;
+      font-size: 10px;
+      transition: background .12s, color .12s, transform .12s;
+    }
+    .region-preview-btn:hover { background: var(--accent); color: var(--bg); transform: scale(1.1); }
+
+    /* ── Apply bolumu ── */
+    .apply-section { display: none; animation: fadeUp .3s ease both; }
+    .apply-summary { color: var(--text-dim); font-size: 10px; text-align: center; margin-bottom: 6px; }
+    .apply-summary b { color: var(--accent); }
+
+    /* ── Durum cubugu ── */
+    .status-bar {
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.4;
+      word-break: break-word;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border);
+      background: var(--card);
+      transition: color .2s, border-color .2s, background .2s;
+    }
+    .status-bar.info    { color: var(--text-dim); border-left-color: var(--text-dim); }
+    .status-bar.success { color: var(--success); border-color: rgba(91,217,122,.35); border-left-color: var(--success); }
+    .status-bar.error   { color: var(--error);   border-color: rgba(255,91,91,.35); border-left-color: var(--error); }
+    .status-bar.warning { color: var(--warning); border-color: rgba(255,184,77,.35); border-left-color: var(--warning); }
+
+    /* ── Kunye ── */
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      color: var(--text-dim);
+      padding: 2px 0 1px;
+      opacity: .85;
+    }
+    .footer .heart { color: var(--accent); }
+    .footer .handle {
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: text-shadow .15s, color .15s;
+    }
+    .footer .handle:hover { text-shadow: 0 0 10px rgba(255,213,0,.55); }
+
+    .region-list::-webkit-scrollbar { width: 6px; }
+    .region-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .region-list::-webkit-scrollbar-thumb:hover { background: var(--border-lit); }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <span class="title"><span class="logo">🎬</span> <b>Furkan Fuat</b> Auto Cut</span>
+    <span class="ver">v1.0</span>
+  </div>
+
+  <!-- Sessizlik esigi -->
+  <div class="card" style="animation-delay:.04s">
+    <div class="card-label">
+      <span class="name">Sessizlik Esigi (dB)</span>
+      <span class="value" id="val-threshold">-40 dB</span>
+    </div>
+    <input type="range" id="slider-threshold" min="-70" max="-10" step="1" value="-40" />
+    <div class="slider-bounds"><span>-70</span><span>-10</span></div>
+  </div>
+
+  <!-- Min sessizlik suresi -->
+  <div class="card" style="animation-delay:.10s">
+    <div class="card-label">
+      <span class="name">Min. Sessizlik Suresi</span>
+      <span class="value" id="val-duration">500 ms</span>
+    </div>
+    <input type="range" id="slider-duration" min="100" max="3000" step="50" value="500" />
+    <div class="slider-bounds"><span>100 ms</span><span>3000 ms</span></div>
+  </div>
+
+  <!-- Guvenli alan marji -->
+  <div class="card" style="animation-delay:.16s">
+    <div class="card-label">
+      <span class="name">Guvenli Alan Marji</span>
+      <span class="value" id="val-margin">100 ms</span>
+    </div>
+    <input type="range" id="slider-margin" min="0" max="500" step="10" value="100" />
+    <div class="slider-bounds"><span>0 ms</span><span>500 ms</span></div>
+  </div>
+
+  <!-- Kapsam secimi -->
+  <div class="scope-toggle">
+    <button class="scope-btn active" id="btn-full-seq">Tum Sequence</button>
+    <button class="scope-btn" id="btn-inout">In/Out Bolgesi</button>
+  </div>
+
+  <!-- Analiz -->
+  <button class="btn-primary" id="btn-analyze">
+    <span class="spinner" id="spinner-analyze"></span>
+    <span id="btn-analyze-label">ANALIZ ET</span>
+  </button>
+
+  <!-- Liste -->
+  <div class="list-section">
+    <div class="list-header" id="list-header">
+      <span class="count" id="list-count-label">Sessiz Bolgeler (0)</span>
+      <span class="list-actions">
+        <button id="btn-select-all">Tumu</button>
+        <button id="btn-select-none">Hicbiri</button>
+      </span>
+    </div>
+    <div class="region-list" id="region-list">
+      <div class="list-empty" id="list-empty">Henuz analiz yapilmadi.</div>
+    </div>
+  </div>
+
+  <!-- Uygula -->
+  <div class="apply-section" id="apply-section">
+    <div class="apply-summary" id="apply-summary">0 / 0 bolge secili</div>
+    <button class="btn-primary" id="btn-apply" disabled>
+      <span class="spinner" id="spinner-apply"></span>
+      <span id="btn-apply-label">UYGULA</span>
+    </button>
+  </div>
+
+  <!-- Durum -->
+  <div class="status-bar info" id="status-bar">Hazir.</div>
+
+  <!-- Kunye -->
+  <div class="footer">
+    <span class="heart">♥</span>
+    <span class="handle" id="credit-link" title="Instagram profilini ac">@furkanfuat.mp4</span>
+    tarafindan yapildi
+  </div>
+
+  <script src="./lib/CSInterface.js"></script>
+  <script src="./index.js"></script>
+</body>
+</html>

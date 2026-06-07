@@ -1,0 +1,24 @@
+# Bagimliliklar (buyuk; kullanici kendi indirir / pakete gomulu)
+node_modules/
+
+# Build ciktilari ve GIZLI imzalama sertifikasi (ASLA push etme!)
+build/
+*.p12
+
+# Release paketleri -> GitHub Releases'e yuklenir, repoda durmasin
+dist/
+*.zxp
+
+# Kisisel planlama notlari (herkese acik olmasin)
+güncelleme.md
+güncellemeler.md
+
+# CEP uzaktan hata ayiklama (dev-only; herkese acik olmasin)
+.debug
+
+# Sistem / log / artifact
+*.log
+*.rnd
+.rnd
+.DS_Store
+Thumbs.db
